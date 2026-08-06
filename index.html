@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Expenses Dashboard</title>
+  <style>
+    :root{--bg:#0b0e13;--panel:#151a22;--panel2:#11161d;--line:#29313d;--text:#f4f7fb;--muted:#96a2b4;--actual:#4c9cff;--forecast:#41d6c3;--italy:#a78bfa;--danger:#ff6b72}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1400px)/2));position:sticky;top:0;background:rgba(11,14,19,.94);backdrop-filter:blur(14px);z-index:5}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:10px;height:32px;border-radius:8px;background:linear-gradient(var(--actual),var(--forecast))}.brand h1{font-size:20px;margin:0}.brand span,.updated{color:var(--muted);font-size:13px}
+    .actions{display:flex;align-items:center;gap:14px}button{background:#202734;color:var(--text);border:1px solid #303948;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer}button:hover{border-color:#506079}button:disabled{opacity:.55;cursor:wait}
+    main{max-width:1400px;margin:auto;padding:28px 24px 50px}.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.eyebrow{color:var(--actual);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:34px;margin:7px 0 5px}.hero p{color:var(--muted);margin:0}.legend{display:flex;gap:18px;color:var(--muted);font-size:13px}.legend i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:7px}.actual-dot{background:var(--actual)}.forecast-dot{background:var(--forecast)}
+    .error{display:none;margin-bottom:18px;padding:13px 16px;border:1px solid #71363c;background:#27171a;color:#ff8e94;border-radius:10px}
+    .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}.card,.panel{background:linear-gradient(145deg,#171d26,#12171e);border:1px solid var(--line);border-radius:16px}.card{padding:19px;min-height:132px}.card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.card .value{font-size:28px;font-weight:800;margin-top:16px;letter-spacing:-.03em}.card .sub{font-size:12px;color:var(--muted);margin-top:7px}.card.emphasis{background:linear-gradient(145deg,#14273a,#142025);border-color:#31516b}
+    .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px}.panel{padding:20px}.panel h3{font-size:15px;margin:0}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.panel-note{color:var(--muted);font-size:12px}
+    .month-chart{height:280px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px;align-items:end;border-bottom:1px solid var(--line);padding:8px 2px 0}.bar-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.bar-value{font-size:10px;color:#c7d0dc;white-space:nowrap}.bar{width:min(38px,80%);min-height:3px;border-radius:7px 7px 2px 2px;background:var(--actual);transition:height .35s}.bar.forecast{background:repeating-linear-gradient(135deg,var(--forecast),var(--forecast) 7px,#2cae9e 7px,#2cae9e 12px)}.bar-label{font-size:11px;color:var(--muted);height:18px}
+    .mix{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:24px;min-height:280px}.donut{width:170px;height:170px;border-radius:50%;position:relative}.donut:after{content:"";position:absolute;inset:34px;border-radius:50%;background:#151a22}.donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:1;font-weight:800}.donut-center small{font-size:10px;color:var(--muted);font-weight:600}.mix-list{display:grid;gap:14px}.mix-row{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:9px;font-size:13px}.swatch{width:9px;height:9px;border-radius:3px}.mix-row span{color:var(--muted)}
+    .categories{display:grid;grid-template-columns:repeat(2,1fr);gap:13px 24px}.category .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.category .top span{color:var(--muted)}.track{height:7px;background:#242c37;border-radius:8px;overflow:hidden}.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--actual),var(--forecast))}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:0 12px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:14px 12px;border-bottom:1px solid #222a34;font-size:13px}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:99px;background:#1d2835;color:#9fc9ff;font-weight:700;font-size:11px}.status.forecast{background:#17302e;color:#7fe4d7}.total-row td{font-weight:800;border-top:1px solid #435064;border-bottom:0}
+    @media(max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.month-chart{height:250px}}
+    @media(max-width:680px){header{padding:0 16px}.brand span,.updated{display:none}main{padding:22px 14px}.hero{display:block}.legend{margin-top:14px}.hero h2{font-size:28px}.kpis{grid-template-columns:1fr 1fr}.card{min-height:115px}.card .value{font-size:23px}.mix{grid-template-columns:1fr;justify-items:center}.mix-list{width:100%}.categories{grid-template-columns:1fr}.bar-value{display:none}.month-chart{gap:4px}}
+  </style>
+</head>
+<body>
+<header><div class="brand"><div class="mark"></div><div><h1>Expenses Dashboard</h1><span>2026 financial overview</span></div></div><div class="actions"><span class="updated" id="updated">Loading…</span><button id="refresh">Refresh</button></div></header>
+<main>
+  <div class="hero"><div><div class="eyebrow">Finance · Miami</div><h2>Expenses at a glance</h2><p>Actual spending, forecasts, and cost composition for 2026.</p></div><div class="legend"><span><i class="actual-dot"></i>Actual</span><span><i class="forecast-dot"></i>Forecast</span></div></div>
+  <div class="error" id="error"></div>
+  <section class="kpis">
+    <div class="card"><div class="label">Actual expenses YTD</div><div class="value" id="actualYtd">—</div><div class="sub" id="actualMonths">Completed months</div></div>
+    <div class="card"><div class="label">Forecast remaining</div><div class="value" id="forecastRemaining">—</div><div class="sub" id="forecastMonths">Remaining months</div></div>
+    <div class="card emphasis"><div class="label">Projected expenses 2026</div><div class="value" id="projectedAnnual">—</div><div class="sub">Actual + forecast</div></div>
+    <div class="card"><div class="label">Average actual month</div><div class="value" id="averageActual">—</div><div class="sub">Based on completed months</div></div>
+    <div class="card"><div class="label">Purchases Italy YTD</div><div class="value" id="italyYtd">—</div><div class="sub">Actual months only</div></div>
+  </section>
+  <section class="grid">
+    <div class="panel"><div class="panel-head"><h3>Monthly expenses</h3><span class="panel-note" id="highestMonth">—</span></div><div class="month-chart" id="monthChart"></div></div>
+    <div class="panel"><div class="panel-head"><h3>Projected expense mix</h3><span class="panel-note">Excludes aroma costs</span></div><div class="mix"><div class="donut" id="donut"><div class="donut-center"><span id="mixTotal">—</span><small>2026 total</small></div></div><div class="mix-list" id="mixList"></div></div></div>
+  </section>
+  <section class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>Category totals</h3><span class="panel-note">Actual + forecast · detailed fields</span></div><div class="categories" id="categories"></div></section>
+  <section class="panel"><div class="panel-head"><h3>Monthly detail</h3><span class="panel-note">Airtable data</span></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Status</th><th>Operational</th><th>Credit Card</th><th>Italy</th><th>Total</th></tr></thead><tbody id="tableBody"></tbody><tfoot id="tableFoot"></tfoot></table></div></section>
+</main>
+<script>
+const CONFIG={
+  AIRTABLE_TOKEN:"patn8J4RFNsFkbWCm.221ea2efd972fd4c6c8b02d2e2f8ae1aeaf0da46843cadb9517c94fccfced47d",
+  BASE_ID:"appPzeuPqekWJV5wR",
+  TABLE_EXPENSES:"tblrK5CLXbMW9Kf5R",
+  YEAR:2026,
+  REFRESH_MINUTES:10
+};
+const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n||0);
+const compact=n=>new Intl.NumberFormat("en-US",{notation:"compact",style:"currency",currency:"USD",maximumFractionDigits:1}).format(n||0);
+const number=(fields,name)=>{const n=Number(fields[name]);return Number.isFinite(n)?n:0};
+const monthName=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"short"});
+const fullMonth=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function fetchAll(){
+  const records=[];let offset;
+  do{const url=new URL(`https://api.airtable.com/v0/${CONFIG.BASE_ID}/${CONFIG.TABLE_EXPENSES}`);if(offset)url.searchParams.set("offset",offset);const res=await fetch(url,{headers:{Authorization:`Bearer ${CONFIG.AIRTABLE_TOKEN}`}});if(!res.ok)throw new Error(`Airtable returned ${res.status}`);const data=await res.json();records.push(...data.records);offset=data.offset}while(offset);
+  return records;
+}
+function render(records){
+  const rows=records.map(r=>r.fields||{}).filter(f=>f.Month&&new Date(f.Month+"T00:00:00").getFullYear()===CONFIG.YEAR).sort((a,b)=>a.Month.localeCompare(b.Month));
+  const actual=rows.filter(r=>r.Status==="Actual"),forecast=rows.filter(r=>r.Status==="Forecast");
+  const sum=(list,field)=>list.reduce((a,r)=>a+number(r,field),0);
+  const actualTotal=sum(actual,"Total Costs"),forecastTotal=sum(forecast,"Total Costs"),annual=actualTotal+forecastTotal;
+  document.getElementById("actualYtd").textContent=money(actualTotal);document.getElementById("actualMonths").textContent=`${actual.length} actual months`;
+  document.getElementById("forecastRemaining").textContent=money(forecastTotal);document.getElementById("forecastMonths").textContent=`${forecast.length} forecast months`;
+  document.getElementById("projectedAnnual").textContent=money(annual);document.getElementById("averageActual").textContent=money(actual.length?actualTotal/actual.length:0);document.getElementById("italyYtd").textContent=money(sum(actual,"Purchases Italy"));
+  const highest=actual.reduce((best,r)=>!best||number(r,"Total Costs")>number(best,"Total Costs")?r:best,null);document.getElementById("highestMonth").textContent=highest?`Highest actual: ${fullMonth(highest.Month)} · ${money(number(highest,"Total Costs"))}`:"No actual months";
+  const max=Math.max(...rows.map(r=>number(r,"Total Costs")),1);document.getElementById("monthChart").innerHTML=rows.map(r=>`<div class="bar-col"><span class="bar-value">${compact(number(r,"Total Costs"))}</span><div class="bar ${r.Status==="Forecast"?"forecast":""}" style="height:${Math.max(2,number(r,"Total Costs")/max*88)}%" title="${esc(fullMonth(r.Month))}: ${esc(money(number(r,"Total Costs")))}"></div><span class="bar-label">${esc(monthName(r.Month))}</span></div>`).join("");
+  const mix=[{name:"Operational",value:sum(rows,"Operational Costs"),color:"#4c9cff"},{name:"Credit Card",value:sum(rows,"Variable Costs"),color:"#41d6c3"},{name:"Purchases Italy",value:sum(rows,"Purchases Italy"),color:"#a78bfa"}];let cursor=0;const stops=mix.map(x=>{const start=cursor;cursor+=annual?x.value/annual*100:0;return `${x.color} ${start}% ${cursor}%`});document.getElementById("donut").style.background=`conic-gradient(${stops.join(",")})`;document.getElementById("mixTotal").textContent=compact(annual);document.getElementById("mixList").innerHTML=mix.map(x=>`<div class="mix-row"><i class="swatch" style="background:${x.color}"></i><span>${x.name}</span><strong>${money(x.value)}</strong></div>`).join("");
+  const fields=["Salaries","Purchases Italy","Credit Card","Freight Costs","Import Duties","Rent, Utilities, Cars","Marketing","Insurance","General Expenses"].map(name=>({name,value:sum(rows,name)}));const categoryMax=Math.max(...fields.map(x=>x.value),1);document.getElementById("categories").innerHTML=fields.map(x=>`<div class="category"><div class="top"><span>${esc(x.name)}</span><strong>${money(x.value)}</strong></div><div class="track"><div class="fill" style="width:${x.value/categoryMax*100}%"></div></div></div>`).join("");
+  document.getElementById("tableBody").innerHTML=rows.map(r=>`<tr><td>${esc(fullMonth(r.Month))}</td><td><span class="status ${r.Status==="Forecast"?"forecast":""}">${esc(r.Status||"—")}</span></td><td>${money(number(r,"Operational Costs"))}</td><td>${money(number(r,"Variable Costs"))}</td><td>${money(number(r,"Purchases Italy"))}</td><td><strong>${money(number(r,"Total Costs"))}</strong></td></tr>`).join("");document.getElementById("tableFoot").innerHTML=`<tr class="total-row"><td colspan="2">2026 projected total</td><td>${money(sum(rows,"Operational Costs"))}</td><td>${money(sum(rows,"Variable Costs"))}</td><td>${money(sum(rows,"Purchases Italy"))}</td><td>${money(annual)}</td></tr>`;
+}
+async function load(){const btn=document.getElementById("refresh"),error=document.getElementById("error");btn.disabled=true;error.style.display="none";document.getElementById("updated").textContent="Loading…";try{render(await fetchAll());document.getElementById("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`}catch(e){console.error(e);error.textContent=`Load error: ${e.message}`;error.style.display="block";document.getElementById("updated").textContent="Update failed"}finally{btn.disabled=false}}
+document.getElementById("refresh").addEventListener("click",load);load();setInterval(load,CONFIG.REFRESH_MINUTES*60*1000);
+</script>
+</body>
+</html>

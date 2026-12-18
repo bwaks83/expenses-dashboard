@@ -20,6 +20,9 @@
     .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:0 12px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:14px 12px;border-bottom:1px solid #222a34;font-size:13px}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:99px;background:#1d2835;color:#9fc9ff;font-weight:700;font-size:11px}.status.forecast{background:#17302e;color:#7fe4d7}.total-row td{font-weight:800;border-top:1px solid #435064;border-bottom:0}
     @media(max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.month-chart{height:250px}}
     @media(max-width:680px){header{padding:0 16px}.brand span,.updated{display:none}main{padding:22px 14px}.hero{display:block}.legend{margin-top:14px}.hero h2{font-size:28px}.kpis{grid-template-columns:1fr 1fr}.card{min-height:115px}.card .value{font-size:23px}.mix{grid-template-columns:1fr;justify-items:center}.mix-list{width:100%}.categories{grid-template-columns:1fr}.bar-value{display:none}.month-chart{gap:4px}}
+
+    .card-detail{margin-top:14px}.card-detail .panel-head{align-items:flex-start;gap:16px;flex-wrap:wrap}.card-detail h3{font-size:19px}.card-detail p{color:var(--muted);font-size:13px;line-height:1.5;margin:7px 0 0}.card-filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.card-filters select,.card-filters input{background:#10161e;color:var(--text);border:1px solid #354152;border-radius:9px;padding:10px 12px;font:inherit;font-size:13px;min-width:145px}.card-filters input{flex:1;min-width:200px}.card-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}.card-stat{background:#10161e;border:1px solid #29313d;border-radius:10px;padding:14px}.card-stat span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.card-stat strong{display:block;margin-top:8px;font-size:20px}.card-summary{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px}.card-summary h4{font-size:13px;margin:0 0 12px}.card-summary .mix-list{gap:9px}.card-summary .mix-row{grid-template-columns:1fr auto}.card-detail table{min-width:800px}.card-detail th,.card-detail td{text-align:left}.card-detail th:last-child,.card-detail td:last-child{text-align:right}.card-detail td{padding:10px 12px}.card-detail .credit{color:#7fe4d7}.card-detail .empty{color:var(--muted);text-align:center;padding:24px}.card-footer{color:var(--muted);font-size:12px;margin-top:12px}.show-more{margin-top:14px}.privacy-note{font-size:12px;color:var(--muted)}
+    @media(max-width:680px){.card-stats,.card-summary{grid-template-columns:1fr 1fr}.card-stat strong{font-size:17px}.card-summary{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -40,7 +43,18 @@
   </section>
   <section class="panel" style="margin-bottom:14px"><div class="panel-head"><h3>Category totals</h3><span class="panel-note">Actual + forecast · detailed fields</span></div><div class="categories" id="categories"></div></section>
   <section class="panel"><div class="panel-head"><h3>Monthly detail</h3><span class="panel-note">Airtable data</span></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Status</th><th>Operational</th><th>Credit Card</th><th>Italy</th><th>Total</th></tr></thead><tbody id="tableBody"></tbody><tfoot id="tableFoot"></tfoot></table></div></section>
+
+  <section class="panel card-detail" aria-labelledby="card-title">
+    <div class="panel-head"><div><h3 id="card-title">Credit card · statement detail</h3><p>February–December 2026 statements · grouped by statement closing month, not calendar month. January statement unavailable.</p></div><span class="panel-note">Citi business card · USD</span></div>
+    <p>Purchases plus fees, less credits. Card payments are excluded. Categories are estimates based on merchant descriptions; review uncategorized transactions. These figures are separate from the Airtable overview above and may cover different dates.</p>
+    <div class="card-filters"><select id="cardMonth" aria-label="Statement month"><option value="">All statements</option></select><select id="cardCategory" aria-label="Category"><option value="">All categories</option></select><select id="cardHolder" aria-label="Cardholder"><option value="">All cardholders</option></select><input id="cardSearch" type="search" placeholder="Search merchant" aria-label="Search merchant"></div>
+    <div class="card-stats"><div class="card-stat"><span>Net activity</span><strong id="cardNet">—</strong></div><div class="card-stat"><span>Purchases</span><strong id="cardPurchases">—</strong></div><div class="card-stat"><span>Credits</span><strong id="cardCredits">—</strong></div><div class="card-stat"><span>Fees</span><strong id="cardFees">—</strong></div></div>
+    <div class="card-summary"><div><h4>By category</h4><div class="mix-list" id="cardCategories"></div></div><div><h4>By statement</h4><div class="mix-list" id="cardMonths"></div></div></div>
+    <div class="panel-head"><h3>Transactions</h3><span class="panel-note" id="cardCount"></span></div>
+    <div class="table-wrap"><table><thead><tr><th>Statement</th><th>Transaction date</th><th>Merchant / description</th><th>Cardholder</th><th>Category</th><th>Type</th><th>Amount</th></tr></thead><tbody id="cardTransactions"></tbody></table></div><button class="show-more" id="cardMore" type="button">Show more</button><div class="card-footer">Credits and fees without an identified cardholder are shown only when all cardholders are selected. Amounts are shown to the cent.</div>
+  </section>
 </main>
+<script src="card-statements-2026.js"></script>
 <script>
 const CONFIG={
   AIRTABLE_TOKEN:"patn8J4RFNsFkbWCm.221ea2efd972fd4c6c8b02d2e2f8ae1aeaf0da46843cadb9517c94fccfced47d",
@@ -75,6 +89,29 @@ function render(records){
   document.getElementById("tableBody").innerHTML=rows.map(r=>`<tr><td>${esc(fullMonth(r.Month))}</td><td><span class="status ${r.Status==="Forecast"?"forecast":""}">${esc(r.Status||"—")}</span></td><td>${money(number(r,"Operational Costs"))}</td><td>${money(number(r,"Variable Costs"))}</td><td>${money(number(r,"Purchases Italy"))}</td><td><strong>${money(number(r,"Total Costs"))}</strong></td></tr>`).join("");document.getElementById("tableFoot").innerHTML=`<tr class="total-row"><td colspan="2">2026 projected total</td><td>${money(sum(rows,"Operational Costs"))}</td><td>${money(sum(rows,"Variable Costs"))}</td><td>${money(sum(rows,"Purchases Italy"))}</td><td>${money(annual)}</td></tr>`;
 }
 async function load(){const btn=document.getElementById("refresh"),error=document.getElementById("error");btn.disabled=true;error.style.display="none";document.getElementById("updated").textContent="Loading…";try{render(await fetchAll());document.getElementById("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`}catch(e){console.error(e);error.textContent=`Load error: ${e.message}`;error.style.display="block";document.getElementById("updated").textContent="Update failed"}finally{btn.disabled=false}}
+
+const cents=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n||0);
+const cardData=window.CARD_DATA;
+if(cardData){
+  const byId=id=>document.getElementById(id), monthNames=Array.from({length:12},(_,i)=>new Date(2026,i,1).toLocaleDateString("en-US",{month:"long"}));
+  const months=byId("cardMonth"),category=byId("cardCategory"),holder=byId("cardHolder"),search=byId("cardSearch");
+  for(const st of cardData.statements){const option=document.createElement("option");option.value=st.month;option.textContent=`${monthNames[st.month-1]} · ${st.start} to ${st.end}`;months.append(option)}
+  for(const [select,values] of [[category,[...new Set(cardData.transactions.map(t=>t.category))].sort()],[holder,[...new Set(cardData.transactions.map(t=>t.holder).filter(Boolean))].sort()]]) for(const value of values){const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option)}
+  let visible=50;
+  function drawCard(){
+    const q=search.value.trim().toLowerCase();
+    const tx=cardData.transactions.filter(t=>(!months.value||t.statement===Number(months.value))&&(!category.value||t.category===category.value)&&(!holder.value||t.holder===holder.value)&&(!q||t.description.toLowerCase().includes(q)));
+    const sum=(items)=>items.reduce((n,t)=>n+Math.round(t.amount*100),0)/100;
+    byId("cardNet").textContent=cents(sum(tx));for(const [id,type] of [["cardPurchases","Purchase"],["cardCredits","Credit"],["cardFees","Fee"]])byId(id).textContent=cents(sum(tx.filter(t=>t.type===type)));
+    function breakdown(key,el,label){const totals=new Map();for(const t of tx)totals.set(t[key],(totals.get(t[key])||0)+Math.round(t.amount*100));const entries=[...totals].sort((a,b)=>key==="statement"?a[0]-b[0]:b[1]-a[1]);byId(el).innerHTML=entries.map(([k,v])=>`<div class="mix-row"><span>${esc(label(k))}</span><strong>${cents(v/100)}</strong></div>`).join("")||'<div class="panel-note">No matching activity</div>'}
+    breakdown("category","cardCategories",x=>x);breakdown("statement","cardMonths",x=>monthNames[x-1]);
+    const sorted=[...tx].sort((a,b)=>b.statement-a.statement||b.date.localeCompare(a.date));
+    byId("cardTransactions").innerHTML=sorted.slice(0,visible).map(t=>`<tr><td>${esc(monthNames[t.statement-1])}</td><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td>${esc(t.holder||"—")}</td><td>${esc(t.category)}</td><td>${esc(t.type)}</td><td class="${t.amount<0?"credit":""}">${cents(t.amount)}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">No transactions match these filters.</td></tr>';
+    byId("cardCount").textContent=`Showing ${Math.min(visible,tx.length)} of ${tx.length} transactions`;byId("cardMore").hidden=visible>=tx.length;
+  }
+  for(const el of [months,category,holder,search])el.addEventListener(el===search?"input":"change",()=>{visible=50;drawCard()});byId("cardMore").addEventListener("click",()=>{visible+=50;drawCard()});drawCard();
+}else{document.querySelector(".card-detail").innerHTML='<h3>Credit card detail unavailable</h3><p>Statement data could not be loaded.</p>'}
+
 document.getElementById("refresh").addEventListener("click",load);load();setInterval(load,CONFIG.REFRESH_MINUTES*60*1000);
 </script>
 </body>
